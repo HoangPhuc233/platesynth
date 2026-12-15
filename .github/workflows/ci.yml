@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      # Sinh một dataset nhỏ rồi kiểm tra chất lượng: có lỗi là CI đỏ
+      - run: python -m platesynth generate --out data/ci --n 50 --seed 1
+      - run: python -m platesynth check data/ci --strict --report qa_report.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: qa_report.html
